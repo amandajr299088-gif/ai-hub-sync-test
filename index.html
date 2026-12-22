@@ -109,7 +109,7 @@ textarea{width:100%;min-height:80px;resize:vertical}
 .rl>span{overflow-wrap:anywhere}#ts{z-index:99}@media(max-width:560px){.g2{grid-template-columns:minmax(0,1fr)}.g3{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.g3 span{grid-column:1/-1}}
 </style>
 <div class="app">
-<aside class="side"><h1>AI 管理中心</h1><p>V0.8｜資料存在您的 Google Drive</p>
+<aside class="side"><h1>AI 管理中心</h1><p>V0.9｜資料存在您的 Google Drive</p>
 <nav aria-label="主選單"><button class="nav" data-v="home">首頁</button><button class="nav" data-v="prog">專案進度</button><button class="nav" data-v="graph">關聯圖</button></nav>
 <h2>功能分類</h2><div id="cats"></div></aside>
 <main>
@@ -387,7 +387,7 @@ let dl=null;async function backup(){if(!dl)return;const at=new Date().toISOStrin
  const ymd=new Intl.DateTimeFormat('en-CA',{timeZone:'Asia/Taipei'}).format(new Date()).replaceAll('-','');
  try{await dl.save({filename:`AI_hub_backup_${ymd}.html`,data:h});toast('已下載離線備份')}catch(x){if(x?.code!='declined')toast(x?.code=='rate_limited'?'請稍候再下載':'這裡無法下載，請改用電腦瀏覽器開啟')}}
 const A={ui(){const l=document.documentElement.dataset.ui!='light';document.documentElement.dataset.ui=l?'light':'dark';save('ui',l?'light':'dark');lab();G?.theme()},imp(){copy(DATA.imp,'匯入提示詞，可貼到 ChatGPT 或 Gemini')},
- fb(){const o=['AI 管理中心 V0.8 回饋','常用：'+(fav.map(i=>by[i]?.name).filter(Boolean).join('、')||'無')];o.push('備註：');for(const k in notes)if(notes[k]&&by[k])o.push(`- ${by[k].name}：${notes[k]}`);o.push('關聯確認：');for(const k in ans){const[a,b]=k.split('>');if(by[a]&&by[b])o.push(`- ${by[a].name} ↔ ${by[b].name}：${ans[k]}`)}copy(o.join('\n'),'我的回饋，可貼回對話給 Claude')},
+ fb(){const o=['AI 管理中心 V0.9 回饋','常用：'+(fav.map(i=>by[i]?.name).filter(Boolean).join('、')||'無')];o.push('備註：');for(const k in notes)if(notes[k]&&by[k])o.push(`- ${by[k].name}：${notes[k]}`);o.push('關聯確認：');for(const k in ans){const[a,b]=k.split('>');if(by[a]&&by[b])o.push(`- ${by[a].name} ↔ ${by[b].name}：${ans[k]}`)}copy(o.join('\n'),'我的回饋，可貼回對話給 Claude')},
  clear(){tile=cat='';for(const i of ['q','ft','fp','fs'])$('#'+i).value='';home()},more(){lim+=30;home()},close(){if(view=='graph'){pick(null);fit()}else{panel(null);po();if(view=='prog')prog()}},pclear(){pf=pac='';$('#pa').value='';pst=-1;$('#pq').value='';prog()},dense(){dense=!dense;save('dense',dense);lab();prog()},demo(){pick('quote')},fit(){fit()},play(){play=!play;document.body.classList.toggle('still',!play);$('#pplay').textContent=play?'暫停動畫':'播放動畫';$('#play').title=play?'暫停流動':'播放流動';$('#play').setAttribute('aria-label',$('#play').title);$('#play path').setAttribute('d',play?'M8 5v14M16 5v14':'M7 4l13 8-13 8z');paint()},reset(){if(!G)return;place(400);Object.assign(on,DEF[mode]);$('#gq').value='';pick(null);fit()},
  move,off:backup,full(){const v=$('#gv');v.classList.toggle('full');setTimeout(()=>fit(),60)}};
 document.body.classList.toggle('still',!play);if(!play)$('#pplay').textContent='播放動畫';
@@ -509,10 +509,17 @@ function plan(o){const w=[],df=[],hit=Object.values(by).filter(n=>n.t=='project'
 let cards=[];
 function build(){cards=[];const add=(t,m)=>{const r=parse(t);r.out.forEach(o=>cards.push({...m,...plan(o)}));if(!r.out.length)cards.push({...m,fatal:r.bad[0]})};for(const f of Hub.st().inbox)f.err?cards.push({file:f.id,fn:f.name,fatal:f.err}):add(f.text,{file:f.id,fn:f.name});const t=$('#ut')?.value||'';if(t.trim())add(t,{fn:'貼上的內容'})}
 function updD(){const v=$('#ut')?.value||'';build();const good=cards.filter(c=>!c.fatal&&c.df.length&&!c.w.length);
- openD('upd','AI 更新',`<ol class="how"><li>在 ChatGPT、Claude 或 Gemini 貼上回報指令。<button class="b" data-x="cprm">複製回報指令</button></li><li>AI 能存到 Google Drive 時，這裡會自動出現。不能存時，把回覆貼到下面。</li><li>確認差異後套用。</li></ol><label class="fldw">貼上 AI 的回覆<textarea id="ut" placeholder="貼上包含【AI_HUB_UPDATE】的內容"></textarea></label><div class="act"><button class="b" data-x="clip">從剪貼簿貼上</button><button class="b" data-x="scan">重新檢查 Google Drive</button>${good.length>1?`<button class="b p" data-x="all">全部套用（${good.length}）</button>`:''}</div>
+ openD('upd','AI 更新',`<ol class="how"><li>在 ChatGPT、Claude 或 Gemini 貼上回報指令。<button class="b" data-x="cprm">複製回報指令</button></li><li>AI 能存到 Google Drive 時，這裡會自動出現。不能存時，用下面任一種方式送進來：<br>・電腦：點書籤「送到管理中心」（第一次請把這個按鈕拖到書籤列）<a class="b" data-x="bm" draggable="true" href="${esc(bmHref())}">送到管理中心</a><br>・手機或書籤不能用時：在 AI 回覆按「複製」，再按下面的「從剪貼簿貼上」</li><li>確認差異後套用。</li></ol><label class="fldw">貼上 AI 的回覆<textarea id="ut" placeholder="貼上包含【AI_HUB_UPDATE】的內容"></textarea></label><div class="act"><button class="b" data-x="clip">從剪貼簿貼上</button><button class="b" data-x="scan">重新檢查 Google Drive</button>${good.length>1?`<button class="b p" data-x="all">全部套用（${good.length}）</button>`:''}</div>
  ${cards.map((c,i)=>`<div class="uc"><b>${esc(c.fatal?c.fn:c.name)}${!c.fatal&&!c.id?'<em>新專案</em>':''}</b><i>${esc(c.fatal?c.fatal:c.fn+(c.src?'｜'+c.src:''))}</i>${(c.w||[]).map(x=>`<div class="al" style="border-color:var(--y)">${esc(x)}</div>`).join('')}${c.fatal?'':c.df.length?`<dl>${c.df.map(x=>`<dt>${esc(x[0])}</dt><dd>${x[1]?`<s>${esc(x[1])}</s> `:''}${esc(x[2])}</dd>`).join('')}</dl>`:'<p class="note">內容與目前紀錄相同，不需要更新。</p>'}<div class="act">${c.fatal||!c.df.length?'':`<button class="b p" data-x="ap" data-i="${i}">套用</button>`}${c.file?`<button class="b" data-x="sk" data-i="${i}">略過這份</button>`:''}</div></div>`).join('')||'<p class="empty">目前沒有待確認的更新。</p>'}`);$('#ut').value=v}
 async function apply(c){const at=new Date().toISOString(),id=c.id||'p-'+crypto.randomUUID().slice(0,8);await Hub.write('projects/'+id,o=>({...(o||{}),...c.d,upd:at,src:c.src}));await Hub.db.collection('log').add({at,pid:id,name:c.name,what:c.df.map(x=>x[0]+(x[1]?`：${x[1]} → ${x[2]}`:`：${x[2]}`)).join('；').slice(0,900),src:c.src+'（'+Hub.dev+' 確認）'})}
 async function finish(cs){for(const c of cs)await apply(c);const f=[...new Set(cs.map(c=>c.file).filter(Boolean))];if(cs.some(c=>!c.file))$('#ut').value='';for(const id of f)if(!cards.some(c=>c.file==id&&!cs.includes(c)&&!c.fatal&&c.df.length))await Hub.done(id).catch(()=>toast('已套用，但進度檔還沒標示完成，下次會再出現'));toast(`已套用 ${cs.length} 筆更新`);updD()}
+/* ---- 書籤送出（V0.9）：書籤只負責找出更新內容並交給管理中心；檢查、對照、套用都在本頁，改版時書籤不用重做 ---- */
+const BM='#aihub=';
+function bmHref(){const u=location.origin+location.pathname,c=`(()=>{const t=document.body.innerText,a=t.lastIndexOf('【AI_HUB_UPDATE】'),z=a<0?-1:t.indexOf('【/AI_HUB_UPDATE】',a);if(z<0){alert('這個畫面找不到【AI_HUB_UPDATE】更新內容。請先請 AI 回報進度，等它回覆完成再點一次。');return}window.open(${JSON.stringify(u)}+'${BM}'+encodeURIComponent(t.slice(a,z+16)),'aihub')})()`;return 'javascript:'+encodeURIComponent(c)}
+async function takeBm(){const h=location.hash;if(!h.startsWith(BM))return;history.replaceState(null,'',location.pathname+location.search);let t='';try{t=decodeURIComponent(h.slice(BM.length))}catch(e){}if(!t.includes('【AI_HUB_UPDATE】'))return toast('書籤沒有帶到更新內容，請改用「從剪貼簿貼上」');
+ await Hub.ready;for(let i=0;i<40&&!Hub.st().empty&&!Object.values(by).some(n=>n.t=='project');i++)await new Promise(r=>setTimeout(r,200));
+ if(page!='upd')updD();$('#ut').value=t;updD();toast('已收到書籤送來的更新，請確認後再按「套用」')}
+addEventListener('hashchange',takeBm);
 /* ---- 編輯專案 ---- */
 let eid='';
 function editD(id){eid=id||'';const o=id?Hub.get('projects/'+id):{};if(!o)return toast('這個專案還沒有存入資料庫');const s=o.s||[],I=(k,l,v,x='')=>`<label class="fldw">${l}<input data-k="${k}" value="${esc(v||'')}" ${x}></label>`,O=(a,v)=>a.map(([k,t])=>`<option value="${k}" ${k==v?'selected':''}>${t}</option>`).join('');
@@ -526,7 +533,7 @@ async function saveE(){const v=Object.fromEntries([...dg.querySelectorAll('[data
 /* ---- 事件 ---- */
 dg.addEventListener('close',()=>{page='';arm=''});
 document.addEventListener('change',async v=>{const t=v.target;if(t.dataset.todo!=null){const id=t.dataset.p,k=t.dataset.todo;await Hub.write('projects/'+id,o=>{const q=o.todo.find(x=>x.t==k);if(q)q.x=t.checked?1:0;o.upd=new Date().toISOString();return o})}if(t.id=='ut')updD()});
-document.addEventListener('click',async v=>{const b=v.target.closest('[data-x]');if(!b)return;const x=b.dataset.x,s=Hub.st();try{
+document.addEventListener('click',async v=>{const b=v.target.closest('[data-x]');if(!b)return;const x=b.dataset.x,s=Hub.st();if(x=='bm'){v.preventDefault();return toast('請用滑鼠把這個按鈕拖到書籤列，不要直接點')}try{
  if(x=='close')dg.close();else if(x=='conn')connD();else if(x=='conn2')await conn2(b);else if(x=='seed')await seed();else if(x=='panel')panelD(true);else if(x=='upd'){updD();if(s.conf)Hub.sync()}
  else if(x=='now'){const ok=await Hub.sync();toast(ok?'已同步':msg(Hub.st().err))}else if(x=='bk'){b.disabled=true;info={...info,...await Hub.call({action:'backup'})};toast('已備份到 Google Drive');panelD(false)}
  else if(x=='imp'){if(!s.conf)return toast('請先設定連線');fi.click()}else if(x=='imp2')await imp2(b);
@@ -538,12 +545,12 @@ document.addEventListener('click',async v=>{const b=v.target.closest('[data-x]')
  else if(x=='usecloud'){Hub.save('AI_hub_local_before_reset.json',Hub.dump(),'application/json');await Hub.wipe(true);await Hub.sync();panelD(true)}
  else if(x=='wipe'){if(s.pending&&arm!='wipe')toast(`還有 ${s.pending} 筆沒有同步，清除後會遺失`);if(!sure(b,'wipe','再按一次，清除這台的資料'))return;await Hub.wipe();location.reload()}
  else if(x=='inst'){ins.prompt();ins=null}else if(x=='cprm')copy(PROMPT,'回報指令，請貼到執行專案的 AI 對話');
- else if(x=='clip'){try{$('#ut').value=await navigator.clipboard.readText();updD()}catch(e){toast('瀏覽器不允許讀取剪貼簿，請按 Ctrl+V 貼上')}}
+ else if(x=='clip'){try{$('#ut').value=await navigator.clipboard.readText();updD()}catch(e){toast('瀏覽器不允許讀取剪貼簿，請在框內按 Ctrl+V 貼上（手機請長按後選「貼上」）')}}
  else if(x=='scan'){const ok=await Hub.sync();toast(ok?'檢查完成':msg(Hub.st().err));updD()}else if(x=='ap'){b.disabled=true;await finish([cards[+b.dataset.i]])}else if(x=='all'){b.disabled=true;await finish(cards.filter(c=>!c.fatal&&c.df.length&&!c.w.length))}
  else if(x=='sk'){await Hub.done(cards[+b.dataset.i].file);updD()}else if(x=='new')editD('');else if(x=='edit')editD(b.dataset.id);else if(x=='save')await saveE();
  else if(x=='del'){if(!sure(b,'del','再按一次確認刪除'))return;const n=Hub.get('projects/'+eid).name;await Hub.db.doc('projects/'+eid).update({del:true,upd:new Date().toISOString()});await Hub.db.collection('log').add({at:new Date().toISOString(),pid:eid,name:n,what:'刪除專案，可在「同步與備份」還原',src:Hub.dev});dg.close();toast('已刪除，可在「同步與備份」還原')}}catch(e){toast(msg(e));b.disabled=false}});
 addEventListener('beforeinstallprompt',e=>{e.preventDefault();ins=e});
-Hub.on(bar);Hub.ready.then(()=>Hub.sync());
+Hub.on(bar);Hub.ready.then(()=>Hub.sync());takeBm();
 if('serviceWorker'in navigator&&/^https?:$/.test(location.protocol))navigator.serviceWorker.register('sw.js').catch(()=>{});
 }
 </script>
